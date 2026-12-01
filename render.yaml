@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: traceless-privacy-assessment
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --bind 0.0.0.0:$PORT
+    disk:
+      name: traceless-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: DATABASE_PATH
+        value: /var/data/traceless.db
+      - key: SECRET_KEY
+        generateValue: true

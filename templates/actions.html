@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Action Center | TraceLess</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="logo" href="/">TraceLess<span>.</span></a>
+        <div class="nav-actions">
+            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link" href="/assessment">Assessment</a>
+            <a class="nav-link" href="/dashboard">Dashboard</a>
+            <a class="nav-link" href="/history">History</a>
+            
+        </div>
+    <form class="logout-form" action="{{ url_for('logout') }}" method="POST"><button class="nav-link logout-button" type="submit">Logout</button></form></nav>
+
+    <main class="assessment action-center">
+        <p class="tag">YOUR NEXT STEPS</p>
+        <h1>Privacy in <span>action.</span></h1>
+        <p class="intro">
+            Small steps today can help improve your digital privacy tomorrow.
+            Complete your tasks and track your progress here.
+        </p>
+
+        {% if message %}
+            <div class="question">
+                <h3>Your action plan starts here</h3>
+                <p>{{ message }}</p>
+                <a href="/assessment" class="primary-btn action-cta">
+                    Take Assessment ↗
+                </a>
+            </div>
+        {% else %}
+            <section class="action-progress">
+                <div class="progress-heading">
+                    <div>
+                        <p class="muted-label">YOUR PROGRESS</p>
+                        <h2>{{ completed }} of {{ total }} completed</h2>
+                    </div>
+                    <span class="progress-percent">
+                        {{ (completed * 100 // total) if total else 0 }}%
+                    </span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="width: {{ (completed * 100 // total) if total else 0 }}%">
+                    </div>
+                </div>
+            </section>
+
+            <h2 class="section-heading">Your personal checklist</h2>
+
+            {% for item in records %}
+                <article class="action-item {% if item['completed'] %}is-complete{% endif %}">
+                    <div class="action-item-main">
+                        <span class="action-category">
+                            {{ item['category'] }}
+                        </span>
+                        <h3>{{ item['title'] }}</h3>
+                        <p>{{ item['description'] }}</p>
+                    </div>
+
+                    <form action="{{ url_for('toggle_action', action_id=item['id']) }}"
+                          method="POST">
+                        <button type="submit"
+                                class="action-toggle">
+                            {% if item['completed'] %}
+                                ✓ Completed
+                            {% else %}
+                                Mark complete
+                            {% endif %}
+                        </button>
+                    </form>
+                </article>
+            {% endfor %}
+
+            {% if completed == total and total > 0 %}
+                <div class="success-note">
+                    Great work! You've completed every task in this action plan.
+                    Reassess your habits when you're ready to create a new plan.
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="action-footer">
+            <a href="/dashboard" class="nav-link">← Back to Dashboard</a>
+            <a href="/assessment" class="nav-link">Retake Assessment</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Insights | TraceLess</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="logo" href="/">TraceLess<span>.</span></a>
+        <div class="nav-actions">
+            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link" href="/assessment">Assessment</a>
+            <a class="nav-link" href="/dashboard">Dashboard</a>
+            <a class="nav-link" href="/history">History</a>
+            <a class="nav-link" href="/actions">Actions</a>
+        </div>
+    <form class="logout-form" action="{{ url_for('logout') }}" method="POST"><button class="nav-link logout-button" type="submit">Logout</button></form></nav>
+
+    <main class="assessment insights-page">
+        <p class="tag">YOUR DIGITAL FOOTPRINT</p>
+        <h1>Privacy <span>insights.</span></h1>
+        <p class="intro">
+            Understand your assessment patterns and identify habits
+            that may deserve more attention.
+        </p>
+
+        {% if latest %}
+            <section class="insight-summary">
+                <div class="insight-card">
+                    <p>Total assessments</p>
+                    <h2>{{ total }}</h2>
+                </div>
+
+                <div class="insight-card">
+                    <p>Latest exposure score</p>
+                    <h2>{{ latest['score'] }}<small>/100</small></h2>
+                </div>
+
+                <div class="insight-card">
+                    <p>Latest exposure level</p>
+                    <h2>{{ latest['level'] }}</h2>
+                </div>
+            </section>
+
+            <section class="insight-panel">
+                <h2>Score trend</h2>
+                <p class="insight-description">
+                    Your most recent assessments, shown from oldest to newest.
+                </p>
+
+                {% if trend|length >= 2 %}
+                    {% set first_score = trend[0]['score'] %}
+                    {% set latest_score = trend[-1]['score'] %}
+                    {% set difference = latest_score - first_score %}
+
+                    <p class="trend-message">
+                        {% if difference < 0 %}
+                            Your score decreased by {{ difference|abs }}
+                            points across the displayed period.
+                        {% elif difference > 0 %}
+                            Your score increased by {{ difference }}
+                            points across the displayed period.
+                        {% else %}
+                            Your first and latest displayed scores are equal.
+                        {% endif %}
+                    </p>
+                {% else %}
+                    <p class="trend-message">
+                        Complete another assessment to compare your scores.
+                    </p>
+                {% endif %}
+
+                <div class="insight-chart">
+                    {% for item in trend %}
+                        <div class="insight-bar-column">
+                            <span class="insight-bar-value">
+                                {{ item['score'] }}
+                            </span>
+
+                            <div class="insight-bar-track">
+                                <div class="insight-bar"
+                                     style="height: {{ [item['score'], 3]|max }}%">
+                                </div>
+                            </div>
+
+                            <span class="insight-bar-label">
+                                #{{ item['id'] }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <p class="insight-footnote">
+                    Scores range from 0 to 100. Lower scores represent
+                    fewer reported exposure risks under this model.
+                </p>
+            </section>
+
+            <section class="insight-panel">
+                <h2>Category breakdown</h2>
+                <p class="insight-description">
+                    Based on your latest assessment answers.
+                    Higher percentages indicate more reported exposure
+                    in that category.
+                </p>
+
+                {% for category in category_insights %}
+                    <div class="category-row">
+                        <div class="category-heading">
+                            <span>{{ category['name'] }}</span>
+                            <strong>{{ category['percentage'] }}%</strong>
+                        </div>
+
+                        <div class="category-track">
+                            <div class="category-fill"
+                                 style="width: {{ category['percentage'] }}%">
+                            </div>
+                        </div>
+
+                        <p class="category-detail">
+                            Answer rating: {{ category['value'] }} out of 2
+                        </p>
+                    </div>
+                {% endfor %}
+            </section>
+
+            <section class="insight-panel">
+                <h2>Action Center progress</h2>
+                {% set action_total = action_stats['total'] %}
+                {% set action_completed = action_stats['completed'] %}
+                {% set action_percent = (action_completed * 100 // action_total) if action_total else 0 %}
+
+                <div class="category-heading">
+                    <span>Tasks completed</span>
+                    <strong>{{ action_completed }} / {{ action_total }}</strong>
+                </div>
+
+                <div class="category-track">
+                    <div class="category-fill"
+                         style="width: {{ action_percent }}%">
+                    </div>
+                </div>
+
+                <p class="insight-description">
+                    {% if action_total %}
+                        You have completed {{ action_percent }}% of the
+                        tasks saved for your latest assessment.
+                    {% else %}
+                        Visit the Action Center to generate tasks for
+                        your latest assessment.
+                    {% endif %}
+                </p>
+
+                <a class="primary-btn insight-button" href="/actions">
+                    Open Action Center ↗
+                </a>
+            </section>
+        {% else %}
+            <section class="insight-panel">
+                <h2>Your insights start here</h2>
+                <p class="insight-description">
+                    Complete your first privacy assessment to generate
+                    charts and category insights.
+                </p>
+                <a href="/assessment" class="primary-btn insight-button">
+                    Start Assessment ↗
+                </a>
+            </section>
+        {% endif %}
+
+        <p class="insight-disclaimer">
+            These insights are educational estimates based on your answers.
+            They are not a professional security audit or a guarantee
+            of account safety.
+        </p>
+    </main>
+</body>
+</html>

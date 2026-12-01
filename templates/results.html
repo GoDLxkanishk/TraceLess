@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Results | TraceLess</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="logo" href="/">TraceLess<span>.</span></a>
+        <a class="nav-link" href="/assessment">Retake assessment</a>
+        <a class="nav-link" href="/insights">Insights</a>
+    <form class="logout-form" action="{{ url_for('logout') }}" method="POST"><button class="nav-link logout-button" type="submit">Logout</button></form></nav>
+
+    <main class="assessment">
+        <p class="tag">YOUR PERSONAL REPORT</p>
+        <h1>Your privacy <span>snapshot.</span></h1>
+
+        <div class="result-card">
+            <p>PRIVACY EXPOSURE SCORE</p>
+            <div class="score">{{ score }}<small>/100</small></div>
+            <h2>{{ level }} exposure</h2>
+            <p>
+                This educational estimate is based on your answers,
+                not a scan of your actual online accounts.
+            </p>
+        </div>
+
+        <h2 class="section-heading">Category breakdown</h2>
+
+        {% for category, value in categories.items() %}
+        <div class="breakdown">
+            <div class="breakdown-title">
+                <span>{{ category }}</span>
+                <span>{{ value }}/2</span>
+            </div>
+            <div class="bar">
+                <div class="bar-fill" style="width: {{ value * 50 }}%"></div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <h2 class="section-heading">Your recommended actions</h2>
+
+        {% if recommendations %}
+            {% for item in recommendations %}
+            <div class="question recommendation">{{ item }}</div>
+            {% endfor %}
+        {% else %}
+            <div class="question recommendation">
+                Great start! Maintain your privacy habits and review
+                your security settings regularly.
+            </div>
+        {% endif %}
+
+        <a href="/assessment" class="primary-btn">Retake Assessment ↗</a>
+        <a href="/" class="nav-link back-link">Back to homepage</a>
+    </main>
+</body>
+</html>

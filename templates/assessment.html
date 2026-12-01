@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Assessment | TraceLess</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="logo" href="/">TraceLess<span>.</span></a>
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/insights">Insights</a>
+    <form class="logout-form" action="{{ url_for('logout') }}" method="POST"><button class="nav-link logout-button" type="submit">Logout</button></form></nav>
+
+    <main class="assessment">
+        <p class="tag">YOUR PRIVACY JOURNEY</p>
+        <h1>Know your <span>digital footprint.</span></h1>
+        <p class="intro">Answer these five questions honestly to understand your online privacy habits.</p>
+
+        <form action="/assess" method="POST">
+            <div class="question">
+                <h3>01. Is your social media profile public?</h3>
+                <label><input type="radio" name="social" value="2" required> Yes, most profiles are public</label>
+                <label><input type="radio" name="social" value="1"> Some profiles are public</label>
+                <label><input type="radio" name="social" value="0"> No, my profiles are private</label>
+            </div>
+
+            <div class="question">
+                <h3>02. Do you reuse passwords across accounts?</h3>
+                <label><input type="radio" name="password" value="2" required> Yes, frequently</label>
+                <label><input type="radio" name="password" value="1"> Sometimes</label>
+                <label><input type="radio" name="password" value="0"> No, I use unique passwords</label>
+            </div>
+
+            <div class="question">
+                <h3>03. Do you review app permissions?</h3>
+                <label><input type="radio" name="permissions" value="2" required> Rarely or never</label>
+                <label><input type="radio" name="permissions" value="1"> Sometimes</label>
+                <label><input type="radio" name="permissions" value="0"> Regularly</label>
+            </div>
+
+            <div class="question">
+                <h3>04. How often do you share personal details publicly?</h3>
+                <label><input type="radio" name="sharing" value="2" required> Often, including location or contact details</label>
+                <label><input type="radio" name="sharing" value="1"> Occasionally</label>
+                <label><input type="radio" name="sharing" value="0"> Rarely or never</label>
+            </div>
+
+            <div class="question">
+                <h3>05. How do you handle unexpected links?</h3>
+                <label><input type="radio" name="phishing" value="2" required> I sometimes click without checking</label>
+                <label><input type="radio" name="phishing" value="1"> I check when something looks suspicious</label>
+                <label><input type="radio" name="phishing" value="0"> I verify the source before opening</label>
+            </div>
+
+            <button type="submit" class="primary-btn">Analyze My Privacy ↗</button>
+        </form>
+    </main>
+</body>
+</html>

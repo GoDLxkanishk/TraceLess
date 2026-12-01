@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | TraceLess</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="logo" href="/">TraceLess<span>.</span></a>
+        <div class="nav-actions">
+            <a class="nav-link" href="/assessment">Assessment</a>
+            <a class="nav-link" href="/history">History</a>
+            <a class="nav-link" href="/insights">Insights</a>
+        </div>
+    <form class="logout-form" action="{{ url_for('logout') }}" method="POST"><button class="nav-link logout-button" type="submit">Logout</button></form></nav>
+
+    <main class="assessment">
+        <p class="tag">YOUR PRIVACY OVERVIEW</p>
+        <h1>Insights that put you <span>in control.</span></h1>
+        <p class="intro">Your saved assessments, all in one place.</p>
+
+        <div class="dashboard-grid">
+            <div class="metric-card">
+                <p>Total assessments</p>
+                <h2>{{ total }}</h2>
+            </div>
+            <div class="metric-card">
+                <p>Average exposure score</p>
+                <h2>
+                    {% if average is not none %}{{ average }}<small>/100</small>
+                    {% else %}—{% endif %}
+                </h2>
+            </div>
+            <div class="metric-card">
+                <p>Latest exposure level</p>
+                <h2>
+                    {% if latest %}{{ latest['level'] }}{% else %}—{% endif %}
+                </h2>
+            </div>
+        </div>
+
+        <h2 class="section-heading">Your score history</h2>
+
+        {% if chart_records %}
+        <div class="chart-card">
+            <div class="chart">
+                {% for item in chart_records %}
+                <div class="chart-column">
+                    <span class="chart-value">{{ item['score'] }}</span>
+                    <div class="chart-bar"
+                         style="height: {{ [item['score'], 4] | max }}%">
+                    </div>
+                    <span class="chart-label">#{{ item['id'] }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="chart-note">
+                Each bar represents one saved assessment. Lower scores indicate
+                fewer reported exposure risks under this assessment model.
+            </p>
+        </div>
+        {% else %}
+        <div class="question">
+            No assessments saved yet. Complete your first assessment to
+            start building your privacy history.
+        </div>
+        {% endif %}
+
+        <h2 class="section-heading">Recent assessments</h2>
+
+        {% for item in records %}
+        <div class="history-row">
+            <div>
+                <strong>Assessment #{{ item['id'] }}</strong>
+                <p>{{ item['created_at'] }}</p>
+            </div>
+            <div class="history-score">
+                {{ item['score'] }}/100
+                <small>{{ item['level'] }}</small>
+            </div>
+        </div>
+        {% endfor %}
+
+        <a href="/assessment" class="primary-btn">New Assessment ↗</a>
+    </main>
+</body>
+</html>
